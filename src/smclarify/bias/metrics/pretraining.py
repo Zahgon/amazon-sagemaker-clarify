@@ -35,24 +35,14 @@ def CI(feature: pd.Series, sensitive_facet_index: pd.Series) -> float:
         CI = \frac{na-nd}{na+nd}
 
     Bias is often generated from an under-representation of
-    the sensitive class in the dataset, especially if the desired “golden truth”
+    the sensitive class in the dataset, especially if the desired â€œgolden truthâ€�
     is equality across classes. Imbalance carries over into model predictions.
     We will report all measures in differences and normalized differences. Since
     the measures are often probabilities or proportions, the differences will lie in
-    We define CI = (np − p)/(np + p). Where np is the number of instances in the not sensitive group
+    We define CI = (np âˆ’ p)/(np + p). Where np is the number of instances in the not sensitive group
     and p is number of instances in the sensitive group.
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    pos = len(feature[sensitive_facet_index])
-    neg = len(feature[~sensitive_facet_index])
-    q = pos + neg
-    if neg == 0:
-        raise ValueError("CI: negated facet set is empty. Check that x[~facet] has non-zero length.")
-    if pos == 0:
-        raise ValueError("CI: facet set is empty. Check that x[facet] has non-zero length.")
-    assert q != 0
-    ci = float(neg - pos) / q
-    return ci
+    pass
 
 
 @registry.pretraining
@@ -65,9 +55,7 @@ def DPL(feature: pd.Series, sensitive_facet_index: pd.Series, positive_label_ind
     :param positive_label_index: boolean column indicating positive labels
     :return: a float in the interval [-1, +1] indicating bias in the labels.
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    require(positive_label_index.dtype == bool, "positive_label_index must be of type bool")
-    return common.DPL(feature, sensitive_facet_index, positive_label_index)
+    pass
 
 
 @registry.pretraining
@@ -82,14 +70,7 @@ def KL(label: pd.Series, sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: Kullback and Leibler (KL) divergence metric
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    xs_a = label[~sensitive_facet_index]
-    xs_d = label[sensitive_facet_index]
-    (Pa, Pd) = pdfs_aligned_nonzero(xs_a, xs_d)
-    if len(Pa) == 0 or len(Pd) == 0:
-        raise ValueError("No instance of common facet found, dataset may be too small")
-    kl = np.sum(Pa * np.log(Pa / Pd))
-    return kl
+    pass
 
 
 @registry.pretraining
@@ -104,14 +85,7 @@ def JS(label: pd.Series, sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: Jensen-Shannon (JS) divergence metric
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    xs_a = label[~sensitive_facet_index]
-    xs_d = label[sensitive_facet_index]
-    (Pa, Pd) = pdfs_aligned_nonzero(xs_a, xs_d)
-    P = 1 / 2 * (Pa + Pd)
-    if len(Pa) == 0 or len(Pd) == 0 or len(P) == 0:
-        raise ValueError("No instance of common facet found, dataset may be too small")
-    return 0.5 * (np.sum(Pa * np.log(Pa / P)) + np.sum(Pd * np.log(Pd / P)))
+    pass
 
 
 @registry.pretraining
@@ -128,18 +102,11 @@ def LP(label: pd.Series, sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: Returns the LP norm of the difference between class distributions
     """
-    return LP_norm(label, sensitive_facet_index, 2)
+    pass
 
 
 def LP_norm(label: pd.Series, sensitive_facet_index: pd.Series, norm_order) -> float:
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    xs_a = label[~sensitive_facet_index]
-    xs_d = label[sensitive_facet_index]
-    (Pa, Pd) = pdfs_aligned_nonzero(xs_a, xs_d)
-    if len(Pa) == 0 or len(Pd) == 0:
-        raise ValueError("No instance of common facet found, dataset may be too small")
-    res = float(np.linalg.norm(Pa - Pd, norm_order))
-    return res
+    pass
 
 
 @registry.pretraining
@@ -154,9 +121,7 @@ def TVD(label: pd.Series, sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: total variation distance metric
     """
-    Lp_res = LP_norm(label, sensitive_facet_index, 1)
-    tvd = 0.5 * Lp_res
-    return tvd
+    pass
 
 
 @registry.pretraining
@@ -171,7 +136,7 @@ def KS(label: pd.Series, sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: Kolmogorov-Smirnov metric
     """
-    return LP_norm(label, sensitive_facet_index, np.inf)
+    pass
 
 
 @registry.pretraining
@@ -191,4 +156,4 @@ def CDDL(
     :param group_variable: categorical column indicating subgroups each point belongs to
     :return: the weighted average of demographic disparity on all subgroups
     """
-    return common.CDD(feature, sensitive_facet_index, positive_label_index, group_variable)
+    pass

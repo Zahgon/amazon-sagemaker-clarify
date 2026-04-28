@@ -18,8 +18,7 @@ def pretraining(function):
     :raise: TypeError: if the actual parameter is not a function.
     :raise: AssertError: if function name is duplicate with an registered one.
     """
-    __register(PRETRAINING_METRIC_FUNCTIONS, function)
-    return function
+    pass
 
 
 def posttraining(function):
@@ -29,19 +28,11 @@ def posttraining(function):
     :raise: Exception: if the actual parameter is not a function.
     :raise: AssertError: if function name is duplicate with an registered one.
     """
-    __register(POSTTRAINING_METRIC_FUNCTIONS, function)
-    return function
+    pass
 
 
 def __register(metrics, function):
-    if not isinstance(function, types.FunctionType):
-        raise TypeError("{} is not a function".format(function))
-
-    assert not any(x == function.__name__ for x in all_metrics()), "{} is already registered".format(function.__name__)
-    # assign first line of docstring as description
-    if not function.__doc__:
-        raise ValueError("Metric function doesn't have a docstring")
-    metrics.append(function)
+    pass
 
 
 def all_metrics():

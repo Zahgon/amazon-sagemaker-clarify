@@ -95,7 +95,7 @@ class FacetReport:
         self.metrics = metrics
 
     def to_json(self):
-        return json.loads(json.dumps(self, default=lambda o: o.__dict__), object_hook=inf_as_str)
+        pass
 
 
 class ModelPerformanceReport:
@@ -116,19 +116,14 @@ class ModelPerformanceReport:
             self.confusion_matrix = multicategory_confusion_matrix
 
     def to_json(self):
-        return json.loads(json.dumps(self, default=lambda o: o.__dict__), object_hook=inf_as_str)
+        pass
 
 
 def problem_type(labels: pd.Series) -> ProblemType:
     """
     :returns: problem type according to heuristics on the labels. So far only binary classification is supported.
     """
-    # TODO: add other problem types
-    labels = labels.dropna()
-    n_unique = labels.unique().size
-    if n_unique == 2:
-        return ProblemType.BINARY
-    return ProblemType.OTHER
+    pass
 
 
 def _column_list_to_str(xs: List[Any]) -> str:
@@ -136,8 +131,7 @@ def _column_list_to_str(xs: List[Any]) -> str:
     Format a metric name from multiple aggregated columns
     :returns: joint string separated by commas.
     """
-    metricname = ", ".join([str(x) for x in xs])
-    return metricname
+    pass
 
 
 def inf_as_str(obj: Dict) -> Dict:
@@ -146,9 +140,7 @@ def inf_as_str(obj: Dict) -> Dict:
     :param obj: The object to decode
     :return: The new dictionary with change in value from float('inf') to "Infinity"
     """
-    if "value" in obj and obj["value"] in [float("inf"), float("-inf")]:
-        obj["value"] = str(obj["value"]).replace("inf", "Infinity")
-    return obj
+    pass
 
 
 def fetch_metrics_to_run(full_metrics: List[Callable[..., Any]], metric_names: List[str]):
@@ -158,11 +150,7 @@ def fetch_metrics_to_run(full_metrics: List[Callable[..., Any]], metric_names: L
     :param metric_names:
     :return: List[Callable..] methods
     """
-    full_metrics_names = [f.__name__ for f in full_metrics]
-    if not (set(metric_names).issubset(set(full_metrics_names))):
-        raise ValueError("Invalid metric_name: metrics should be one of the registered metrics" f"{full_metrics_names}")
-    metrics_to_run = [metric for metric in full_metrics if metric.__name__ in metric_names]
-    return metrics_to_run
+    pass
 
 
 def _interval_index(data: pd.Series, thresholds: Optional[List[Any]]) -> pd.IntervalIndex:
@@ -173,15 +161,7 @@ def _interval_index(data: pd.Series, thresholds: Optional[List[Any]]) -> pd.Inte
     :param thresholds: list of int or float values defining the threshold splits
     :return: pd.IntervalIndex
     """
-    if not thresholds:
-        raise ValueError("Threshold values must be provided for continuous features")
-    max_value, min_value = data.max(), data.min()
-    threshold_intervals = thresholds.copy()
-    # add  max value if not exists in threshold limits
-    if abs(max_value) not in thresholds:
-        threshold_intervals.append(max_value)
-    sorted_threshold_intervals = sorted(threshold_intervals)
-    return pd.IntervalIndex.from_breaks(sorted_threshold_intervals)
+    pass
 
 
 def _positive_predicted_index(
@@ -202,23 +182,7 @@ def _positive_predicted_index(
     :param positive_label_values: list of positive label values
     :return: list of positive predicted label index series
     """
-    if predicted_label_datatype != label_datatype:
-        raise ValueError("Predicted Label Column series datatype is not the same as Label Column series")
-    if predicted_label_datatype == common.DataType.CONTINUOUS:
-        predicted_label_data = predicted_label_data.astype(label_data.dtype)
-        data_interval_indices = _interval_index(pd.concat([label_data, predicted_label_data]), positive_label_values)
-        positive_predicted_index = _continuous_data_idx(predicted_label_data, data_interval_indices)
-    elif predicted_label_datatype == common.DataType.CATEGORICAL and positive_label_values:
-        positive_predicted_index = _categorical_data_idx(predicted_label_data, positive_label_values)
-    else:
-        raise RuntimeError("Predicted Label_column data is invalid or can't be classified")
-    # check if positive index boolean series has all False values
-    if (~positive_predicted_index).all():
-        raise ValueError(
-            "No Label values are present in the predicted Label Column,"
-            "Positive Predicted Index Series contains all False values"
-        )
-    return positive_predicted_index
+    pass
 
 
 def _positive_label_index(
@@ -233,18 +197,7 @@ def _positive_label_index(
     :param positive_values: list of positive label values
     :return: list of positive label index series, positive_label_values or intervals
     """
-    if data_type == common.DataType.CONTINUOUS:
-        data_interval_indices = _interval_index(data, positive_values)
-        positive_index = _continuous_data_idx(data, data_interval_indices)
-        label_values_or_intervals = ",".join(map(str, data_interval_indices))
-    elif data_type == common.DataType.CATEGORICAL and positive_values:
-        positive_index = _categorical_data_idx(data, positive_values)
-        label_values_or_intervals = ",".join(map(str, positive_values))
-    else:
-        raise RuntimeError("Label_column data is invalid or can't be classified")
-    logger.debug(f"positive index: {positive_index}")
-    logger.debug(f"label values or intervals: {label_values_or_intervals}")
-    return positive_index, label_values_or_intervals
+    pass
 
 
 def label_value_or_threshold(label_series: pd.Series, positive_values: List[Any]) -> str:
@@ -254,14 +207,7 @@ def label_value_or_threshold(label_series: pd.Series, positive_values: List[Any]
     :param positive_values: list of positive label values
     :return: string with category values or threshold indices seperated with ','
     """
-    if not positive_values:
-        raise ValueError("Positive label values or thresholds are empty for Label column")
-
-    label_data_type, label_series = common.ensure_series_data_type(label_series, positive_values)
-    _, value_or_threshold = _positive_label_index(
-        data=label_series, data_type=label_data_type, positive_values=positive_values
-    )
-    return value_or_threshold
+    pass
 
 
 def _categorical_data_idx(col: pd.Series, positive_values: List[Any]) -> pd.Series:
@@ -275,20 +221,7 @@ def _categorical_data_idx(col: pd.Series, positive_values: List[Any]) -> pd.Seri
     :param positive_values: list of category values to generate boolean index
     :returns: a boolean series where data_values are present in col as True
     """
-
-    def __categorical_data_idx(col: pd.Series, data_values: List[Any]) -> pd.Series:
-        # create indexing series with boolean OR of facet values
-        index_key_series: pd.Series = col == data_values[0]
-        for val in data_values[1:]:
-            index_key_series = index_key_series | (col == val)
-        return index_key_series
-
-    index_key_series = __categorical_data_idx(col, positive_values)
-    if any(index_key_series):
-        return index_key_series
-
-    positive_values = common.convert_positive_label_values(col, positive_values)
-    return __categorical_data_idx(col, positive_values)
+    pass
 
 
 def _continuous_data_idx(x: pd.Series, data_threshold_index: pd.IntervalIndex) -> pd.Series:
@@ -298,7 +231,7 @@ def _continuous_data_idx(x: pd.Series, data_threshold_index: pd.IntervalIndex) -
     :param data_threshold_index: group of threshold intervals
     :return: boolean Series of data against threshold interval index
     """
-    return x.map(lambda y: any(data_threshold_index.contains(y)))
+    pass
 
 
 def _categorical_metric_call_wrapper(
@@ -314,28 +247,7 @@ def _categorical_metric_call_wrapper(
     Dispatch calling of different metric functions with the correct arguments
     Calculate CI from a list of values or 1 vs all
     """
-    if facet_values:
-        try:
-            # Build index series from facet
-            sensitive_facet_index = _categorical_data_idx(feature, facet_values)
-            metric_description = common.metric_description(metric)
-            metric_value = smclarify.bias.metrics.call_metric(
-                metric,
-                df=df,
-                feature=feature,
-                sensitive_facet_index=sensitive_facet_index,
-                label=positive_label_index,
-                positive_label_index=positive_label_index,
-                predicted_label=positive_predicted_label_index,
-                positive_predicted_label_index=positive_predicted_label_index,
-                group_variable=group_variable,
-            )
-        except Exception as exc:
-            logger.exception(f"{metric.__name__} metrics failed")
-            return MetricError(metric.__name__, metric_description, error=exc)
-    else:
-        raise ValueError("Facet values must be provided to compute the bias metrics")
-    return MetricResult(metric.__name__, metric_description, metric_value)
+    pass
 
 
 def _continuous_metric_call_wrapper(
@@ -350,24 +262,7 @@ def _continuous_metric_call_wrapper(
     """
     Dispatch calling of different metric functions with the correct arguments and bool facet data
     """
-    try:
-        sensitive_facet_index = _continuous_data_idx(feature, facet_threshold_index)
-        metric_description = common.metric_description(metric)
-        metric_value = smclarify.bias.metrics.call_metric(
-            metric,
-            df=df,
-            feature=feature,
-            sensitive_facet_index=sensitive_facet_index,
-            label=positive_label_index,
-            positive_label_index=positive_label_index,
-            predicted_label=positive_predicted_label_index,
-            positive_predicted_label_index=positive_predicted_label_index,
-            group_variable=group_variable,
-        )
-    except Exception as exc:
-        logger.exception(f"{metric.__name__} metrics failed")
-        return MetricError(metric.__name__, metric_description, error=exc)
-    return MetricResult(metric.__name__, metric_description, metric_value)
+    pass
 
 
 def _model_performance_metric_call_wrapper(
@@ -380,42 +275,7 @@ def _model_performance_metric_call_wrapper(
     :param positive_predicted_label_index:
     :return:
     """
-    TP, TN, FP, FN = common.calc_confusion_matrix_quadrants(
-        feature, positive_label_index, positive_predicted_label_index
-    )
-
-    metric_functions: List[Callable] = [
-        basic_stats.accuracy,
-        basic_stats.PPL,
-        basic_stats.PNL,
-        basic_stats.recall,
-        basic_stats.specificity,
-        basic_stats.precision,
-        basic_stats.rejection_rate,
-        basic_stats.conditional_acceptance,
-        basic_stats.conditional_rejection,
-        basic_stats.f1_score,
-    ]
-
-    metric_names: List[str] = [
-        "Accuracy",
-        "Proportion of Positive Predictions in Labels",
-        "Proportion of Negative Predictions in Labels",
-        "True Positive Rate / Recall",
-        "True Negative Rate / Specificity",
-        "Acceptance Rate / Precision",
-        "Rejection Rate",
-        "Conditional Acceptance",
-        "Conditional Rejection",
-        "F1 Score",
-    ]
-
-    metrics_list = []
-    for (metric, name) in zip(metric_functions, metric_names):
-        description = common.metric_description(metric)
-        value = smclarify.bias.metrics.call_metric(metric, TP=TP, FP=FP, FN=FN, TN=TN)
-        metrics_list.append(MetricResult(name, description, value))
-    return metrics_list
+    pass
 
 
 def model_performance_report(df: pd.DataFrame, label_column: LabelColumn, predicted_label_column: LabelColumn) -> Dict:
@@ -426,50 +286,11 @@ def model_performance_report(df: pd.DataFrame, label_column: LabelColumn, predic
     :param predicted_label_column: description of column with predicted labels
     :return: a dictionary with metrics for different label values
     """
-    assert label_column.positive_label_values
-
-    positive_label_values: List[Any] = label_column.positive_label_values
-    label_data_type, label_data_series = common.ensure_series_data_type(label_column.series, positive_label_values)
-
-    positive_label_index, _ = _positive_label_index(
-        data=label_data_series, data_type=label_data_type, positive_values=positive_label_values
-    )
-    if label_column.name in df.columns:
-        df = df.drop(labels=label_column.name, axis=1)
-
-    predicted_label_data_type, predicted_label_data_series = common.ensure_series_data_type(
-        predicted_label_column.series, positive_label_values
-    )
-    positive_predicted_label_index = _positive_predicted_index(
-        predicted_label_data=predicted_label_data_series,
-        predicted_label_datatype=predicted_label_data_type,
-        label_data=label_data_series,
-        label_datatype=label_data_type,
-        positive_label_values=positive_label_values,
-    )
-
-    perf_metrics: List[MetricResult] = _model_performance_metric_call_wrapper(
-        df, positive_label_index, positive_predicted_label_index
-    )
-    binary_confusion_matrix = common.binary_confusion_matrix(df, positive_label_index, positive_predicted_label_index)
-    if label_data_type == common.DataType.CATEGORICAL:
-        try:
-            multicategory_confusion_matrix = basic_stats.multicategory_confusion_matrix(
-                label_data_series, predicted_label_data_series
-            )
-        except Exception as e:
-            multicategory_confusion_matrix = {"error": {str(e): 0.0}}
-            logger.warning("Multicategory Confusion Matrix failed to compute due to: %s", e)
-
-        return ModelPerformanceReport(
-            label_column.name, perf_metrics, binary_confusion_matrix, multicategory_confusion_matrix
-        ).to_json()
-
-    return ModelPerformanceReport(label_column.name, perf_metrics, binary_confusion_matrix).to_json()
+    pass
 
 
 def _metric_name_comparator(e):
-    return e.__name__
+    pass
 
 
 def bias_report(
@@ -497,26 +318,7 @@ def bias_report(
     :param group_variable: data series for the group variable
     :return: list of dictionaries with metrics for different label values
     """
-    metrics_to_run = []
-    if predicted_label_column and stage_type == StageType.POST_TRAINING:
-        post_training_metrics = (
-            smclarify.bias.metrics.POSTTRAINING_METRICS
-            if metrics == ["all"]
-            else fetch_metrics_to_run(smclarify.bias.metrics.POSTTRAINING_METRICS, metrics)
-        )
-        metrics_to_run.extend(post_training_metrics)
-        predicted_label_series = predicted_label_column.series
-        if predicted_label_column.name in df.columns:
-            df = df.drop(labels=predicted_label_column.name, axis=1)
-    else:
-        pre_training_metrics = (
-            smclarify.bias.metrics.PRETRAINING_METRICS
-            if metrics == ["all"]
-            else fetch_metrics_to_run(smclarify.bias.metrics.PRETRAINING_METRICS, metrics)
-        )
-        metrics_to_run.extend(pre_training_metrics)
-    metrics_to_run.sort(key=_metric_name_comparator)
-    return _report(df, facet_column, label_column, stage_type, metrics_to_run, predicted_label_column, group_variable)
+    pass
 
 
 def bias_basic_stats(
@@ -537,13 +339,7 @@ def bias_basic_stats(
     :param group_variable: data series for the group variable
 
     :return: list of dictionaries with stats (size and confusion matrix) for each label value."""
-    methods = [
-        smclarify.bias.metrics.basic_stats.proportion,
-        smclarify.bias.metrics.basic_stats.observed_label_distribution,
-    ]
-    if predicted_label_column and stage_type == StageType.POST_TRAINING:
-        methods.append(smclarify.bias.metrics.basic_stats.confusion_matrix)
-    return _report(df, facet_column, label_column, stage_type, methods, predicted_label_column)
+    pass
 
 
 def _report(
@@ -571,60 +367,7 @@ def _report(
     :param group_variable: data series for the group variable
     :return: list of dictionaries with metrics for different label values
     """
-    if facet_column and facet_column.name not in df.columns:
-        raise ValueError("Facet column {} is not present in the dataset".format(facet_column.name))
-    if not label_column.positive_label_values:
-        raise ValueError("Positive label values or thresholds are empty for Label column")
-    if isinstance(predicted_label_column, LabelColumn) and predicted_label_column.positive_label_values:
-        if predicted_label_column.positive_label_values != label_column.positive_label_values:
-            raise ValueError(
-                "Positive predicted label values or threshold should be empty or same as label values or thresholds"
-            )
-    if not isinstance(stage_type, StageType):
-        raise ValueError("stage_type should be a Enum value of StageType")
-    if not predicted_label_column and stage_type == StageType.POST_TRAINING:
-        raise ValueError("predicted_label_column has to be provided for Post training metrics")
-
-    sensitive_facet_values = facet_column.sensitive_values
-    facet_data_type, facet_data_series = common.ensure_series_data_type(df[facet_column.name], sensitive_facet_values)
-    df = df.drop(labels=facet_column.name, axis=1)
-
-    positive_label_values = label_column.positive_label_values
-    label_data_type, label_data_series = common.ensure_series_data_type(label_column.series, positive_label_values)
-    positive_label_index, _ = _positive_label_index(
-        data=label_data_series, data_type=label_data_type, positive_values=positive_label_values
-    )
-    if label_column.name in df.columns:
-        df = df.drop(labels=label_column.name, axis=1)
-
-    positive_predicted_label_index = [None]
-    if predicted_label_column:
-        if stage_type == StageType.POST_TRAINING:
-            predicted_label_data_type, predicted_label_data_series = common.ensure_series_data_type(
-                predicted_label_column.series, positive_label_values
-            )
-            positive_predicted_label_index = _positive_predicted_index(
-                predicted_label_data=predicted_label_data_series,
-                predicted_label_datatype=predicted_label_data_type,
-                label_data=label_data_series,
-                label_datatype=label_data_type,
-                positive_label_values=positive_label_values,
-            )
-        if predicted_label_column.name in df.columns:
-            df = df.drop(labels=predicted_label_column.name, axis=1)
-
-    # Above are validations and preprocessing, the real reporting logic is moved to a new method for clarity and
-    # to avoid using wrong data by chance (e.g., label_data_series should be used, instead of label_column.data).
-    return _do_report(
-        methods=methods,
-        df=df,
-        facet_data_type=facet_data_type,
-        facet_data_series=facet_data_series,
-        sensitive_facet_values=sensitive_facet_values,
-        positive_label_index=positive_label_index,
-        positive_predicted_label_index=positive_predicted_label_index,
-        group_variable=group_variable,
-    )
+    pass
 
 
 def _do_report(
@@ -650,57 +393,4 @@ def _do_report(
     :param group_variable: data series for the group variable
     :return: list of dictionaries with metrics for different label values
     """
-    # result values can be str for label_values or dict for metrics
-    result: MetricResult
-    facet_metric: FacetReport
-    metrics_result = []
-    if facet_data_type == common.DataType.CATEGORICAL:
-        # pass the values for metric one vs all case
-        facet_values_list = (
-            [[val] for val in list(facet_data_series.unique())]
-            if not sensitive_facet_values
-            else [sensitive_facet_values]
-        )
-        for facet_values in facet_values_list:
-            # list of metrics with values
-            metrics_list = []
-            for metric in methods:
-                result = _categorical_metric_call_wrapper(
-                    metric,
-                    df,
-                    facet_data_series,
-                    facet_values,
-                    positive_label_index,
-                    positive_predicted_label_index,
-                    group_variable,
-                )
-                metrics_list.append(result)
-            facet_metric = FacetReport(facet_value_or_threshold=",".join(map(str, facet_values)), metrics=metrics_list)
-            metrics_result.append(facet_metric.to_json())
-        logger.debug("metric_result: %s", str(metrics_result))
-        return metrics_result
-
-    elif facet_data_type == common.DataType.CONTINUOUS:
-        facet_interval_indices = _interval_index(facet_data_series, sensitive_facet_values)
-        logger.info(f"Threshold Interval indices: {facet_interval_indices}")
-        # list of metrics with values
-        metrics_list = []
-        for metric in methods:
-            result = _continuous_metric_call_wrapper(
-                metric,
-                df,
-                facet_data_series,
-                facet_interval_indices,
-                positive_label_index,
-                positive_predicted_label_index,
-                group_variable,
-            )
-            metrics_list.append(result)
-        facet_metric = FacetReport(
-            facet_value_or_threshold=",".join(map(str, facet_interval_indices)), metrics=metrics_list
-        )
-        metrics_result.append(facet_metric.to_json())
-        logger.debug("metric_result:", metrics_result)
-        return metrics_result
-    else:
-        raise RuntimeError("facet_column data is invalid or can't be classified")
+    pass

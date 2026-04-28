@@ -25,11 +25,7 @@ def confusion_matrix(
     :return fractions of true positives, false positives, false negatives, true negatives for
         the sensitive facet only (sensitive_facet = True)
     """
-    return binary_confusion_matrix(
-        feature[sensitive_facet_index],
-        positive_label_index[sensitive_facet_index],
-        positive_predicted_label_index[sensitive_facet_index],
-    )
+    pass
 
 
 def proportion(sensitive_facet_index: pd.Series) -> float:
@@ -39,7 +35,7 @@ def proportion(sensitive_facet_index: pd.Series) -> float:
     :param sensitive_facet_index: boolean column indicating sensitive group
     :return: the fraction of examples in the sensitive facet.
     """
-    return sum(sensitive_facet_index) / len(sensitive_facet_index)
+    pass
 
 
 def observed_label_distribution(
@@ -53,10 +49,7 @@ def observed_label_distribution(
     :param positive_label_index: boolean column indicating positive labels
     :return: List of Proportion of positive and negative label outcomes
     """
-    pos = len(feature[sensitive_facet_index & positive_label_index])
-    n = len(feature[sensitive_facet_index])
-    proportion_pos = divide(pos, n)
-    return [proportion_pos, 1 - proportion_pos]
+    pass
 
 
 # Model Performance Metrics
@@ -70,7 +63,7 @@ def accuracy(TP: int, FP: int, TN: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Proportion of inputs assigned the correct predicted label by the model.
     """
-    return divide(TN + TP, TN + FP + FN + TP)
+    pass
 
 
 def PPL(TP: int, FP: int, TN: int, FN: int) -> float:
@@ -83,7 +76,7 @@ def PPL(TP: int, FP: int, TN: int, FN: int) -> float:
     :param: FN: Counts of labels which were incorrectly predicted negative
     :return: Proportion of inputs assigned the positive predicted label.
     """
-    return divide(TP + FP, TN + FP + FN + TP)
+    pass
 
 
 def PNL(TP: int, FP: int, TN: int, FN: int) -> float:
@@ -96,7 +89,7 @@ def PNL(TP: int, FP: int, TN: int, FN: int) -> float:
     :param: FN: Counts of labels which were incorrectly predicted negative
     :return: Proportion of inputs assigned the negative predicted label.
     """
-    return divide(TN + FN, TN + FP + FN + TP)
+    pass
 
 
 def recall(TP: int, FN: int) -> float:
@@ -107,7 +100,7 @@ def recall(TP: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Proportion of inputs with positive observed label correctly assigned the positive predicted label.
     """
-    return divide(TP, TP + FN)
+    pass
 
 
 def specificity(TN: int, FP: int) -> float:
@@ -118,7 +111,7 @@ def specificity(TN: int, FP: int) -> float:
     :param: TN Counts of labels which were correctly predicted negative
     :return: Proportion of inputs with negative observed label correctly assigned the negative predicted label.
     """
-    return divide(TN, TN + FP)
+    pass
 
 
 def precision(TP: int, FP: int) -> float:
@@ -129,7 +122,7 @@ def precision(TP: int, FP: int) -> float:
     :param: FP Counts of labels which were incorrectly predicted positive
     :return: Proportion of inputs with positive predicted label that actually have a positive observed label.
     """
-    return divide(TP, TP + FP)
+    pass
 
 
 def rejection_rate(TN: int, FN: int) -> float:
@@ -140,7 +133,7 @@ def rejection_rate(TN: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Proportion of inputs with negative predicted label that actually have a negative observed label.
     """
-    return divide(TN, TN + FN)
+    pass
 
 
 def conditional_acceptance(TP: int, FP: int, FN: int) -> float:
@@ -152,7 +145,7 @@ def conditional_acceptance(TP: int, FP: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Ratio between the positive observed labels and positive predicted labels.
     """
-    return divide(TP + FN, TP + FP)
+    pass
 
 
 def conditional_rejection(FP: int, TN: int, FN: int) -> float:
@@ -164,7 +157,7 @@ def conditional_rejection(FP: int, TN: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Ratio between the negative observed labels and negative predicted labels.
     """
-    return divide(TN + FP, TN + FN)
+    pass
 
 
 def f1_score(TP: int, FP: int, FN: int) -> float:
@@ -176,9 +169,7 @@ def f1_score(TP: int, FP: int, FN: int) -> float:
     :param: FN Counts of labels which were incorrectly predicted negative
     :return: Harmonic mean of precision and recall.
     """
-    precision_score = precision(TP, FP)
-    recall_score = recall(TP, FN)
-    return 2 * divide(precision_score * recall_score, precision_score + recall_score)
+    pass
 
 
 # Model Performance Metrics
@@ -191,39 +182,4 @@ def multicategory_confusion_matrix(
     :param predicted_label_series: Predicted Label Data Series
     :return: Matrix JSON where rows refer to true labels, and columns refer to predicted labels
     """
-    # Handle differing pd.Series dtypes
-    unique_label_values = list(label_series.unique())
-    unique_label_values.sort()
-    if label_series.dtype.name != predicted_label_series.dtype.name:
-        try:
-            predicted_label_series = predicted_label_series.astype(label_series.dtype)
-        except Exception as e:
-            logger.warning(
-                f"Predicted Label Series type {predicted_label_series.dtype.name} could not be cast as Label Series type {label_series.dtype.name}. "
-                f"Multicategory Confusion Matrix won't be computed due to: {e}"
-            )
-            return None
-    # Handle CategoricalDtype difference (see test/integration/test_bias_metrics)
-    if label_series.dtype == "category":
-        try:
-            pred_label_category = predicted_label_series.dtype.categories.astype(label_series.dtype.categories.dtype)
-            category_obj = CategoricalDtype(pred_label_category, label_series.dtype.ordered)
-            predicted_label_series = predicted_label_series.astype(category_obj)
-        except Exception as e:
-            logger.warning(
-                f"Predicted Label Series could not be cast as Label Series type. "
-                f"Multicategory Confusion Matrix won't be computed due to: {e}"
-            )
-            return None
-    confusion_matrix_array = sklearn_confusion_matrix(label_series, predicted_label_series, labels=unique_label_values)
-    assert confusion_matrix_array.shape == (
-        len(unique_label_values),
-        len(unique_label_values),
-    )
-    matrix_json = {}
-    unique_label_strings = [str(val) for val in unique_label_values]
-    for index, val in enumerate(unique_label_strings):
-        confusion_matrix_floats = [float(cfn_val) for cfn_val in confusion_matrix_array[index]]
-        matrix_json[val] = seq(unique_label_strings).zip(confusion_matrix_floats).dict()
-
-    return matrix_json
+    pass

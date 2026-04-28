@@ -37,7 +37,7 @@ def DPPL(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Returns Difference in Positive Proportions, based on predictions rather than labels
     """
-    return common.DPL(feature, sensitive_facet_index, positive_predicted_label_index)
+    pass
 
 
 @registry.posttraining
@@ -60,20 +60,7 @@ def DI(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Returns disparate impact, the ratio between positive proportions, based on predicted labels
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    require(positive_predicted_label_index.dtype == bool, "positive_predicted_label_index must be of type bool")
-
-    na1hat = len(feature[positive_predicted_label_index & (~sensitive_facet_index)])
-    na = len(feature[~sensitive_facet_index])
-    if na == 0:
-        raise ValueError("Negated facet set is empty")
-    qa = na1hat / na
-    nd1hat = len(feature[positive_predicted_label_index & sensitive_facet_index])
-    nd = len(feature[sensitive_facet_index])
-    if nd == 0:
-        raise ValueError("Facet set is empty")
-    qd = nd1hat / nd
-    return divide(qd, qa)
+    pass
 
 
 @registry.posttraining
@@ -92,8 +79,7 @@ def DCA(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Difference in Conditional Acceptance between advantaged and disadvantaged classes
     """
-    dca, _ = common.DCO(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return dca
+    pass
 
 
 @registry.posttraining
@@ -112,8 +98,7 @@ def DCR(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Difference in Conditional Rejection between advantaged and disadvantaged classes
     """
-    _, dcr = common.DCO(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return dcr
+    pass
 
 
 @registry.posttraining
@@ -132,9 +117,7 @@ def RD(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Recall Difference between advantaged and disadvantaged classes
     """
-
-    rd, _ = common.DLA(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return rd
+    pass
 
 
 @registry.posttraining
@@ -153,9 +136,7 @@ def SD(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Recall Difference between advantaged and disadvantaged classes
     """
-
-    _, sd = common.DLA(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return sd
+    pass
 
 
 @registry.posttraining
@@ -174,9 +155,7 @@ def DAR(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Difference in Acceptance Rates
     """
-
-    dar, _ = common.DLR(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return dar
+    pass
 
 
 @registry.posttraining
@@ -195,8 +174,7 @@ def DRR(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Difference in Rejection Rates
     """
-    _, drr = common.DLR(feature, sensitive_facet_index, positive_label_index, positive_predicted_label_index)
-    return drr
+    pass
 
 
 @registry.posttraining
@@ -215,43 +193,7 @@ def AD(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Accuracy Difference between advantaged and disadvantaged classes
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    require(positive_label_index.dtype == bool, "positive_label_index must be of type bool")
-    require(positive_predicted_label_index.dtype == bool, "positive_predicted_label_index must be of type bool")
-
-    if len(feature[sensitive_facet_index]) == 0:
-        raise ValueError("Facet set is empty")
-    if len(feature[~sensitive_facet_index]) == 0:
-        raise ValueError("Negated Facet set is empty")
-
-    idx_tp_a = positive_label_index & positive_predicted_label_index & ~sensitive_facet_index
-    TP_a = len(feature[idx_tp_a])
-    idx_fp_a = ~positive_label_index & positive_predicted_label_index & ~sensitive_facet_index
-    FP_a = len(feature[idx_fp_a])
-    idx_fn_a = positive_label_index & ~positive_predicted_label_index & ~sensitive_facet_index
-    FN_a = len(feature[idx_fn_a])
-    idx_tn_a = ~positive_label_index & ~positive_predicted_label_index & ~sensitive_facet_index
-    TN_a = len(feature[idx_tn_a])
-
-    total_a = TP_a + TN_a + FP_a + FN_a
-    acc_a = divide(TP_a + TN_a, total_a)
-
-    idx_tp_d = positive_label_index & positive_predicted_label_index & sensitive_facet_index
-    TP_d = len(feature[idx_tp_d])
-    idx_fp_d = ~positive_label_index & positive_predicted_label_index & sensitive_facet_index
-    FP_d = len(feature[idx_fp_d])
-    idx_fn_d = positive_label_index & ~positive_predicted_label_index & sensitive_facet_index
-    FN_d = len(feature[idx_fn_d])
-    idx_tn_d = ~positive_label_index & ~positive_predicted_label_index & sensitive_facet_index
-    TN_d = len(feature[idx_tn_d])
-
-    total_d = TP_d + TN_d + FP_d + FN_d
-    acc_d = divide(TP_d + TN_d, total_d)
-
-    ad = acc_a - acc_d
-    if acc_a == acc_d and acc_a == INFINITY:
-        ad = 0.0
-    return ad
+    pass
 
 
 @registry.posttraining
@@ -273,7 +215,7 @@ def CDDPL(
     :param group_variable: categorical column indicating subgroups each point belongs to
     :return: the weighted average of demographic disparity on all subgroups
     """
-    return common.CDD(feature, sensitive_facet_index, positive_predicted_label_index, group_variable)
+    pass
 
 
 @registry.posttraining
@@ -293,41 +235,19 @@ def TE(
     :return: returns the difference in ratios between false negatives and false positives for the advantaged
         and disadvantaged classes
     """
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    require(positive_label_index.dtype == bool, "positive_label_index must be of type bool")
-    require(positive_predicted_label_index.dtype == bool, "positive_predicted_label_index must be of type bool")
-
-    if len(feature[sensitive_facet_index]) == 0:
-        raise ValueError("Facet set is empty")
-    if len(feature[~sensitive_facet_index]) == 0:
-        raise ValueError("Negated Facet set is empty")
-
-    FP_a = len(feature[(~positive_label_index) & positive_predicted_label_index & (~sensitive_facet_index)])
-    FN_a = len(feature[positive_label_index & (~positive_predicted_label_index) & (~sensitive_facet_index)])
-    FP_d = len(feature[(~positive_label_index) & positive_predicted_label_index & sensitive_facet_index])
-    FN_d = len(feature[positive_label_index & (~positive_predicted_label_index) & sensitive_facet_index])
-
-    tau_a = divide(FN_a, FP_a)
-    tau_d = divide(FN_d, FP_d)
-
-    te = tau_d - tau_a
-
-    if tau_a == tau_d and tau_a == INFINITY:
-        te = 0.0
-
-    return te
+    pass
 
 
 def FlipSet_pos(dataset: List, labels: List, predicted_labels: np.ndarray) -> np.ndarray:
-    return np.array([dataset[i] for i in range(len(dataset)) if labels[i] > predicted_labels[i]])
+    pass
 
 
 def FlipSet_neg(dataset: List, labels: List, predicted_labels: np.ndarray) -> np.ndarray:
-    return np.array([dataset[i] for i in range(len(dataset)) if labels[i] < predicted_labels[i]])
+    pass
 
 
 def FlipSet(dataset: List, labels: List, predicted_labels: np.ndarray) -> np.ndarray:
-    return np.array([dataset[i] for i in range(len(dataset)) if labels[i] != predicted_labels[i]])
+    pass
 
 
 @registry.posttraining
@@ -345,66 +265,7 @@ def FT(df: pd.DataFrame, sensitive_facet_index: pd.Series, positive_predicted_la
     :param positive_predicted_label_index: boolean column indicating predicted labels
     :return: FT metric
     """
-    # FlipTest - binary case
-    # a = adv facet, d = disadv facet
-    require(sensitive_facet_index.dtype == bool, "sensitive_facet_index must be of type bool")
-    require(positive_predicted_label_index.dtype == bool, "positive_predicted_label_index must be of type bool")
-
-    if len(df[sensitive_facet_index]) == 0:
-        raise ValueError("Facet set is empty")
-    if len(df[~sensitive_facet_index]) == 0:
-        raise ValueError("Negated Facet set is empty")
-    if len(df.columns) != len(df.select_dtypes([np.number, bool]).columns):
-        raise ValueError("FlipTest does not support non-numeric columns")
-
-    dataset = np.array(df)
-
-    data_a = (
-        [el for idx, el in enumerate(dataset) if ~sensitive_facet_index.iat[idx]],
-        [el for idx, el in enumerate(positive_predicted_label_index) if ~sensitive_facet_index.iat[idx]],
-        [el for idx, el in enumerate(sensitive_facet_index) if ~sensitive_facet_index.iat[idx]],
-    )
-    data_d = (
-        [el for idx, el in enumerate(dataset) if sensitive_facet_index.iat[idx]],
-        [el for idx, el in enumerate(positive_predicted_label_index) if sensitive_facet_index.iat[idx]],
-        [el for idx, el in enumerate(sensitive_facet_index) if sensitive_facet_index.iat[idx]],
-    )
-    # Set KNN neighbors to 1 if samples less than 10
-    # Used at prediction to have enough samples for neighbors
-    n_neighbors = FT_DEFAULT_NEIGHBOR if len(data_a[0]) > FT_SAMPLES_COUNT_THRESHOLD else FT_MIN_NEIGHBOR
-    knn = KNeighborsClassifier(
-        n_neighbors=n_neighbors,
-        weights="uniform",
-        algorithm="auto",
-        leaf_size=30,
-        p=2,
-        metric="minkowski",
-        metric_params=None,
-        n_jobs=None,
-    )
-
-    # kNN method over a with Labels from the model
-    knn.fit(np.array(data_a[0]), np.array(data_a[1]))
-    # kNN prediction over d
-    d_y_if_a = knn.predict(data_d[0])
-    # Model predictions over the same test d
-    d_y_model = data_d[1]
-
-    FS_pos = FlipSet_pos(dataset=data_d[1], labels=d_y_model, predicted_labels=d_y_if_a)
-    FS_neg = FlipSet_neg(dataset=data_d[1], labels=d_y_model, predicted_labels=d_y_if_a)
-    FS = FlipSet(dataset=data_d[1], labels=d_y_model, predicted_labels=d_y_if_a)
-
-    # if verbose > 0:
-    #     print('Data with', len(dataset), 'examples -- ', len(data_d[0]), 'female examples')
-    #     print('Length of FlipSet positive (i.e. positive bias to females w.r.t. males):', len(FS_pos), '(',
-    #           100 * len(FS_pos) / len(data_d[0]), '%)')
-    #     print('Length of FlipSet negative (i.e. negative bias to females w.r.t. males):', len(FS_neg), '(',
-    #           100 * len(FS_neg) / len(data_d[0]), '%)')
-    #     print('Length of FlipSet:', len(FS), '(', 100 * len(FS) / len(data_d[0]), '%)')
-
-    FTd = divide(len(FS_pos) - len(FS_neg), len(data_d[0]))
-
-    return FTd
+    pass
 
 
 @registry.posttraining
@@ -421,5 +282,4 @@ def GE(
     :param positive_predicted_label_index: boolean column indicating positive predicted labels
     :return: Difference in Rejection Rates (Also Half the Coefficient of Variation Squared)
     """
-    # (Generalized Entropy uses a parameter alpha which we set to 2)
-    return common.GE(positive_label_index, positive_predicted_label_index, 2)
+    pass

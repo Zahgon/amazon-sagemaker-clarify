@@ -24,7 +24,7 @@ def call_metric(metric: Callable[..., float], **kwargs) -> float:
     :return: Return value of the callable
     :raise: KeyError: if a mandatory argument is missing from kwargs.
     """
-    return metric(**{key: kwargs[key] for key in inspect.signature(metric).parameters.keys()})
+    pass
 
 
 def metric_one_vs_all(metric: Callable[..., float], feature: pd.Series, **kwargs) -> Dict[Any, float]:
@@ -37,8 +37,4 @@ def metric_one_vs_all(metric: Callable[..., float], feature: pd.Series, **kwargs
     :return: A dictionary in which each key is one of the unique values in x and each value is
             its corresponding metric according to the requested metric
     """
-    categories = feature.unique()
-    results = {}
-    for category in categories:
-        results[category] = call_metric(metric, feature=feature, sensitive_facet_index=(feature == category), **kwargs)
-    return results
+    pass
